@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Credit Card Portfolio Intelligence · SQL Analytics Studio</title>
+  <style>
+    :root {
+      --bg: #080c10;
+      --bg-elevated: #0f1620;
+      --panel: #111924;
+      --panel-hover: #172231;
+      --border: #1e2b3c;
+      --border-strong: #2b3d54;
+      --text: #eef2f6;
+      --muted: #8b9bb0;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --teal: #0ea5e9;
+      --teal-soft: rgba(14, 165, 233, 0.14);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --code-bg: #060a0e;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6f9;
+      --bg-elevated: #ffffff;
+      --panel: #ffffff;
+      --panel-hover: #f8fafc;
+      --border: #dbe3ec;
+      --border-strong: #bfccd9;
+      --text: #0f172a;
+      --muted: #52637a;
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.1);
+      --teal: #0284c7;
+      --teal-soft: rgba(2, 132, 199, 0.1);
+      --gold: #d97706;
+      --gold-soft: rgba(217, 119, 6, 0.1);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --code-bg: #0f172a;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald);
+      color: var(--emerald);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      font-family: var(--mono);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .pill.teal { background: var(--teal-soft); color: var(--teal); border-color: rgba(14, 165, 233, 0.35); }
+    .pill.gold { background: var(--gold-soft); color: var(--gold); border-color: rgba(245, 158, 11, 0.35); }
+    .pill.red { background: var(--red-soft); color: var(--red); border-color: rgba(239, 68, 68, 0.35); }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-tabs {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--emerald);
+      color: #04130d;
+    }
+    .icon-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--emerald); }
+
+    main {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 18px 24px 54px;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Global Slicer Bar */
+    .filter-bar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .filter-groups {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .filter-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .filter-field select, .search-input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .filter-field select:focus, .search-input:focus { border-color: var(--emerald); }
+    .filter-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--emerald);
+    }
+    .kpi-card.teal::before { background: var(--teal); }
+    .kpi-card.gold::before { background: var(--gold); }
+    .kpi-card.red::before { background: var(--red); }
+    .kpi-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi-value {
+      font-size: 27px;
+      font-weight: 800;
+      margin: 6px 0 5px;
+      letter-spacing: -0.025em;
+    }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+    .pos { color: var(--emerald); font-weight: 600; }
+    .warn { color: var(--gold); font-weight: 600; }
+    .neg { color: var(--red); font-weight: 600; }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 980px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .card .subtitle {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Interactive Bars */
+    .bar-row {
+      padding: 7px 9px;
+      margin: 0 -9px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .bar-row:hover { background: var(--panel-hover); border-color: var(--border); }
+    .bar-row.selected { background: var(--emerald-soft); border-color: var(--emerald); }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+    .bar-track {
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--emerald);
+      transition: width 0.35s ease;
+    }
+    .bar-fill.teal { background: var(--teal); }
+    .bar-fill.gold { background: var(--gold); }
+    .bar-fill.red { background: var(--red); }
+
+    /* Donut Chart */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .donut-legend {
+      flex: 1;
+      min-width: 190px;
+    }
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .legend-item:hover { background: var(--panel-hover); }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      margin-right: 7px;
+    }
+
+    /* Scatter SVG */
+    .scatter-wrap {
+      position: relative;
+    }
+    svg.scatter-svg {
+      width: 100%;
+      height: 270px;
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .scatter-dot {
+      cursor: pointer;
+      transition: r 0.12s ease, opacity 0.12s ease;
+    }
+    .scatter-dot:hover {
+      stroke: var(--text);
+      stroke-width: 2;
+    }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 60;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      display: none;
+      min-width: 190px;
+    }
+
+    /* Simulator */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .sim-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0 6px;
+      font-size: 12.5px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+    .sim-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .sim-metric-label { font-size: 11px; color: var(--muted); }
+    .sim-metric-val { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+    /* SQL Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 980px) { .workbench { grid-template-columns: 1fr; } }
+    .preset-list {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      max-height: 780px;
+      overflow-y: auto;
+    }
+    .module-heading {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--emerald);
+      margin: 12px 6px 6px;
+      font-weight: 700;
+    }
+    .preset-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .preset-item:hover { background: var(--panel-hover); border-color: var(--border); }
+    .preset-item.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald);
+    }
+    .preset-title { font-size: 12.5px; font-weight: 600; display: block; }
+    .preset-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn {
+      background: var(--emerald);
+      color: #03150e;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 15px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--emerald); }
+
+    .schema-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .chip-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--bg);
+      color: var(--teal);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+    .chip-btn:hover { border-color: var(--teal); background: var(--teal-soft); }
+
+    textarea.sql-editor {
+      width: 100%;
+      min-height: 230px;
+      background: var(--code-bg);
+      color: #d1fae5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+    textarea.sql-editor:focus { border-color: var(--emerald); }
+
+    /* Tables */
+    .table-wrap {
+      overflow: auto;
+      max-height: 440px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+    th, td {
+      padding: 8px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+      color: var(--emerald);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      user-select: none;
+      z-index: 2;
+    }
+    th:hover { color: var(--text); }
+    tr.clickable-row { cursor: pointer; }
+    tr:hover td { background: var(--emerald-soft); }
+
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .subtab-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    /* Slide-over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 50;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(440px, 100%);
+      height: 100%;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .kv-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+    .kv-k { font-size: 11px; color: var(--muted); }
+    .kv-v { font-size: 14px; font-weight: 700; margin-top: 2px; }
+    .error-box {
+      background: var(--red-soft);
+      border: 1px solid var(--red);
+      color: var(--red);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark">SQL</div>
+        <div>
+          <h1>
+            Credit Card Portfolio Intelligence
+            <span class="pill" id="header-badge">185 Accounts · SQLite Live</span>
+          </h1>
+          <p>Interactive Risk Scoring, Unit Economics, What-If Strategy Simulator &amp; SQL Workbench</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="nav-tabs">
+          <button class="tab-btn active" data-tab="insights">Executive Dashboard</button>
+          <button class="tab-btn" data-tab="workbench">Live SQL Workbench</button>
+          <button class="tab-btn" data-tab="actions">Target Explorer &amp; Audit</button>
+        </div>
+        <button class="icon-btn" id="theme-toggle" title="Toggle Dark/Light Theme">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: EXECUTIVE DASHBOARD -->
+    <section id="tab-insights" class="tab-panel active">
+      <div class="filter-bar">
+        <div class="filter-groups">
+          <div class="filter-field">
+            <span>Card Tier</span>
+            <select id="f-card">
+              <option value="ALL">All Tiers</option>
+              <option value="Blue">Blue</option>
+              <option value="Silver">Silver</option>
+              <option value="Gold">Gold</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <span>Occupation</span>
+            <select id="f-job"><option value="ALL">All Occupations</option></select>
+          </div>
+          <div class="filter-field">
+            <span>Channel</span>
+            <select id="f-channel">
+              <option value="ALL">All Channels</option>
+              <option value="Swipe">Swipe</option>
+              <option value="Chip">Chip</option>
+              <option value="Online">Online</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <span>Risk Tier</span>
+            <select id="f-risk">
+              <option value="ALL">All Risk Tiers</option>
+              <option value="High Risk">High Risk (60-100)</option>
+              <option value="Medium Risk">Medium Risk (30-59)</option>
+              <option value="Low Risk">Low Risk (0-29)</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-status">
+          <span class="pill teal" id="filter-count">185 / 185 clients</span>
+          <button class="btn-secondary" id="btn-reset-filters">Reset Filters</button>
+        </div>
+      </div>
+
+      <div id="kpi-grid" class="kpi-grid"></div>
+
+      <div class="sim-grid">
+        <div class="sim-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">What-If Simulator: Gold Upgrade Campaign</strong>
+            <span class="pill">24 Qualified Clients</span>
+          </div>
+          <div class="slider-row">
+            <span>Conversion Rate of Eligible Pool</span>
+            <strong id="sim-gold-pct-label" class="pos">100%</strong>
+          </div>
+          <input type="range" id="sim-gold-slider" min="10" max="100" step="5" value="100" />
+          <div class="sim-metrics">
+            <div>
+              <div class="sim-metric-label">Upgraded Cards</div>
+              <div class="sim-metric-val" id="sim-gold-count">24</div>
+            </div>
+            <div>
+              <div class="sim-metric-label">Incremental Upside</div>
+              <div class="sim-metric-val pos" id="sim-gold-upside">+$8,640</div>
+            </div>
+            <div>
+              <div class="sim-metric-label">Projected Pool Rev</div>
+              <div class="sim-metric-val" id="sim-gold-proj">$59,165</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong style="font-size:14px;">What-If Simulator: High-Risk Mitigation</strong>
+            <span class="pill red">45 High-Risk Accounts</span>
+          </div>
+          <div class="slider-row">
+            <span>Delinquency Reduction via Limit Caps &amp; Outreach</span>
+            <strong id="sim-risk-pct-label" class="warn">50%</strong>
+          </div>
+          <input type="range" id="sim-risk-slider" min="10" max="80" step="5" value="50" />
+          <div class="sim-metrics">
+            <div>
+              <div class="sim-metric-label">Revolving Bal Protected</div>
+              <div class="sim-metric-val pos" id="sim-risk-saved">$6,676</div>
+            </div>
+            <div>
+              <div class="sim-metric-label">Delinq Prevented</div>
+              <div class="sim-metric-val" id="sim-risk-accts">3.5</div>
+            </div>
+            <div>
+              <div class="sim-metric-label">New Portfolio Delinq %</div>
+              <div class="sim-metric-val warn" id="sim-risk-rate">3.51%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card scatter-wrap">
+          <div class="card-header">
+            <div>
+              <h2>Income vs. Card Spend Explorer</h2>
+              <p class="subtitle">Hover any point for metrics · Click a dot to open Client 360° Risk Breakdown</p>
+            </div>
+            <div style="display:flex; gap:8px; font-size:11px; align-items:center;">
+              <span class="pill">Healthy</span>
+              <span class="pill gold">Watchlist (60+)</span>
+              <span class="pill red">Delinquent</span>
+            </div>
+          </div>
+          <svg id="scatter-svg" class="scatter-svg" viewBox="0 0 640 270" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Revenue Mix Breakdown</h2>
+              <p class="subtitle">Click a slice or legend item to cross-filter</p>
+            </div>
+            <select id="donut-mode" class="search-input" style="padding:4px 8px; font-size:11.5px;">
+              <option value="Expense_Type">By Expense Type</option>
+              <option value="Card_Category">By Card Tier</option>
+              <option value="Payment_Channel">By Channel</option>
+            </select>
+          </div>
+          <div class="donut-wrap" id="donut-wrap"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>SQL Risk Tier Delinquency Lift</h2>
+              <p class="subtitle">Click any tier to filter dashboard · High Risk captures 70% of delinquencies</p>
+            </div>
+            <span class="pill red">3× Baseline Lift</span>
+          </div>
+          <div id="chart-risk"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Occupation Net Profit &amp; Risk</h2>
+              <p class="subtitle">Click any occupation to filter · Self-Employed drives 40% of delinquencies</p>
+            </div>
+            <span class="pill">Unit Economics</span>
+          </div>
+          <div id="chart-jobs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE SQL WORKBENCH -->
+    <section id="tab-workbench" class="tab-panel">
+      <div class="workbench">
+        <aside class="preset-list">
+          <input id="preset-search" class="search-input" style="width:100%; margin-bottom:8px;" placeholder="Filter 16 curated SQL queries..." />
+          <div id="preset-list"></div>
+        </aside>
+
+        <div style="display:flex; flex-direction:column; gap:12px; min-width:0;">
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+              <div>
+                <h2 id="active-query-title">Select a preset query or write custom SQL</h2>
+                <div id="active-query-tags" class="preset-tags"></div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <button class="btn-secondary" id="btn-clear-sql">Clear</button>
+                <button class="btn-secondary" id="btn-export-csv">Export CSV</button>
+                <button class="btn" id="btn-run-sql">Run SQL (Ctrl+Enter)</button>
+              </div>
+            </div>
+
+            <div class="schema-chips">
+              <span style="font-size:11px; color:var(--muted); align-self:center;">Quick Preview:</span>
+              <button class="chip-btn" data-preview="SELECT * FROM vw_portfolio_360 LIMIT 20;">vw_portfolio_360</button>
+              <button class="chip-btn" data-preview="SELECT * FROM vw_data_quality_audit;">vw_data_quality_audit</button>
+              <button class="chip-btn" data-preview="SELECT * FROM vw_clean_credit_card LIMIT 20;">vw_clean_credit_card</button>
+              <button class="chip-btn" data-preview="SELECT * FROM vw_clean_customer LIMIT 20;">vw_clean_customer</button>
+              <button class="chip-btn" data-preview="PRAGMA table_info(vw_portfolio_360);">Schema Columns</button>
+            </div>
+
+            <textarea id="sql-editor" class="sql-editor" spellcheck="false"></textarea>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:12px; color:var(--muted);">
+              <span id="query-status">Ready</span>
+              <span>Read-only SQLite (?mode=ro) · Click any result column header to sort</span>
+            </div>
+          </div>
+
+          <div id="query-error" class="error-box" style="display:none;"></div>
+          <div class="card" style="padding:12px;">
+            <div class="table-wrap" id="query-results"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TARGET EXPLORER & DATA AUDIT -->
+    <section id="tab-actions" class="tab-panel">
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;">
+          <div>
+            <h2>Actionable Target Lists &amp; Data Quality Audit</h2>
+            <p class="subtitle">Click any client row to inspect their 100-point SQL Risk Score breakdown</p>
+          </div>
+          <input id="target-search" class="search-input" placeholder="Search Client #, Job, Channel..." style="min-width:240px;" />
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" data-subtab="upgrades">Gold Upgrade Candidates (24)</button>
+          <button class="subtab-btn" data-subtab="watchlist">High-Risk Active Watchlist (38)</button>
+          <button class="subtab-btn" data-subtab="vip">VIP Retention Alerts</button>
+          <button class="subtab-btn" data-subtab="all">All Scored Clients (185)</button>
+          <button class="subtab-btn" data-subtab="audit">Data Quality Audit (5 Checks)</button>
+        </div>
+
+        <div class="table-wrap" id="target-table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="tooltip" class="tooltip"></div>
+
+  <div id="drawer-backdrop" class="drawer-backdrop">
+    <div class="drawer">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; font-size:16px;" id="drawer-title">Client 360° Profile</h2>
+        <button class="btn-secondary" id="drawer-close">Close</button>
+      </div>
+      <div id="drawer-body" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const fmtUSD = (v) => '$' + Number(v || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+    const fmtUSD2 = (v) => '$' + Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const escapeHtml = (s) => String(s ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+    let DATA = null;
+    let PRESETS = [];
+    let lastQueryResult = null;
+    let activeSubtab = 'upgrades';
+    let sortState = { tableId: null, col: null, asc: true };
+
+    const filters = { card: 'ALL', job: 'ALL', channel: 'ALL', risk: 'ALL' };
+
+    const themeBtn = document.getElementById('theme-toggle');
+    themeBtn.addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function getFilteredClients() {
+      if (!DATA) return [];
+      return DATA.clients.filter(c =>
+        (filters.card === 'ALL' || c.Card_Category === filters.card) &&
+        (filters.job === 'ALL' || c.Customer_Job === filters.job) &&
+        (filters.channel === 'ALL' || c.Payment_Channel === filters.channel) &&
+        (filters.risk === 'ALL' || c.risk_tier === filters.risk)
+      );
+    }
+
+    function syncFilterSelects() {
+      document.getElementById('f-card').value = filters.card;
+      document.getElementById('f-job').value = filters.job;
+      document.getElementById('f-channel').value = filters.channel;
+      document.getElementById('f-risk').value = filters.risk;
+    }
+
+    function toggleFilter(key, val) {
+      filters[key] = filters[key] === val ? 'ALL' : val;
+      syncFilterSelects();
+      renderDashboard();
+    }
+
+    ['f-card', 'f-job', 'f-channel', 'f-risk'].forEach(id => {
+      document.getElementById(id).addEventListener('change', (e) => {
+        const map = { 'f-card': 'card', 'f-job': 'job', 'f-channel': 'channel', 'f-risk': 'risk' };
+        filters[map[id]] = e.target.value;
+        renderDashboard();
+      });
+    });
+
+    document.getElementById('btn-reset-filters').addEventListener('click', () => {
+      filters.card = filters.job = filters.channel = filters.risk = 'ALL';
+      syncFilterSelects();
+      renderDashboard();
+    });
+
+    function renderDashboard() {
+      const rows = getFilteredClients();
+      document.getElementById('filter-count').textContent = `${rows.length} / ${DATA.clients.length} clients`;
+
+      const n = rows.length || 1;
+      const totalRev = rows.reduce((s, r) => s + r.Total_Revenue, 0);
+      const totalProfit = rows.reduce((s, r) => s + r.Net_Profit, 0);
+      const totalSpend = rows.reduce((s, r) => s + r.Total_Trans_Amt, 0);
+      const totalCac = rows.reduce((s, r) => s + r.Customer_Acq_Cost, 0);
+      const delinq = rows.reduce((s, r) => s + r.Delinquent_Acc, 0);
+      const avgCsat = rows.reduce((s, r) => s + r.Cust_Satisfaction_Score, 0) / n;
+      const avgRoi = rows.reduce((s, r) => s + r.CAC_ROI_Multiple, 0) / n;
+      const delinqRate = rows.length ? ((100 * delinq) / rows.length).toFixed(2) : '0.00';
+
+      document.getElementById('kpi-grid').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Filtered Revenue &amp; Net Profit</div>
+          <div class="kpi-value">${fmtUSD(totalRev)}</div>
+          <div class="kpi-sub">Net Profit: <span class="pos">${fmtUSD(totalProfit)}</span> · CAC ${fmtUSD(totalCac)}</div>
+        </div>
+        <div class="kpi-card teal">
+          <div class="kpi-label">Card Spend Volume</div>
+          <div class="kpi-value">${fmtUSD(totalSpend)}</div>
+          <div class="kpi-sub">Avg Spend/Card: <strong>${fmtUSD(totalSpend / n)}</strong> (${rows.length} accts)</div>
+        </div>
+        <div class="kpi-card gold">
+          <div class="kpi-label">Avg CAC ROI &amp; Satisfaction</div>
+          <div class="kpi-value">${avgRoi.toFixed(2)}×</div>
+          <div class="kpi-sub">Avg CSAT: <span class="${avgCsat < 3.3 ? 'warn' : 'pos'}">${avgCsat.toFixed(2)} / 5.0</span></div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-label">Delinquency Exposure</div>
+          <div class="kpi-value">${delinqRate}%</div>
+          <div class="kpi-sub"><span class="neg">${delinq}</span> delinquent accounts in current slice</div>
+        </div>
+      `;
+
+      renderScatter(rows);
+      renderDonut(rows);
+      renderRiskBars(rows);
+      renderJobBars(rows);
+    }
+
+    function renderScatter(rows) {
+      const svg = document.getElementById('scatter-svg');
+      const W = 640, H = 270, padL = 48, padR = 18, padT = 16, padB = 28;
+      const maxInc = Math.max(240000, ...rows.map(r => r.Income || 0));
+      const maxSpend = Math.max(18000, ...rows.map(r => Math.min(r.Total_Trans_Amt || 0, 22000)));
+
+      const gridLines = [0.25, 0.5, 0.75].map(t => {
+        const y = padT + (H - padT - padB) * (1 - t);
+        const val = Math.round((maxSpend * t) / 1000) + 'k';
+        return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-dasharray="3 3"/>
+                <text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--muted)">$${val}</text>`;
+      }).join('');
+
+      const xTicks = [0, 0.25, 0.5, 0.75, 1].map(t => {
+        const x = padL + (W - padL - padR) * t;
+        const val = Math.round((maxInc * t) / 1000) + 'k';
+        return `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="var(--muted)">$${val}</text>`;
+      }).join('');
+
+      const dots = rows.map(r => {
+        const x = padL + (Math.min(r.Income, maxInc) / maxInc) * (W - padL - padR);
+        const cappedSpend = Math.min(r.Total_Trans_Amt, maxSpend);
+        const y = padT + (1 - cappedSpend / maxSpend) * (H - padT - padB);
+        const color = r.Delinquent_Acc === 1 ? 'var(--red)' : (r.risk_score >= 60 ? 'var(--gold)' : 'var(--emerald)');
+        const rad = r.Card_Category === 'Gold' ? 6.5 : 4.5;
+        return `<circle class="scatter-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad}" fill="${color}" fill-opacity="0.82" data-client="${r.Client_Num}" />`;
+      }).join('');
+
+      svg.innerHTML = `${gridLines}${xTicks}${dots}`;
+
+      const tip = document.getElementById('tooltip');
+      svg.querySelectorAll('.scatter-dot').forEach(dot => {
+        dot.addEventListener('mouseenter', () => {
+          const client = DATA.clients.find(c => String(c.Client_Num) === dot.dataset.client);
+          if (!client) return;
+          tip.style.display = 'block';
+          tip.innerHTML = `
+            <strong>Client #${client.Client_Num}</strong> (${client.Card_Category})<br/>
+            ${client.Customer_Job} · ${client.Payment_Channel}<br/>
+            Income: <strong>${fmtUSD(client.Income)}</strong> · Spend: <strong>${fmtUSD(client.Total_Trans_Amt)}</strong><br/>
+            Revenue: <strong>${fmtUSD2(client.Total_Revenue)}</strong> · Risk: <strong>${client.risk_score}/100</strong><br/>
+            <span style="color:var(--emerald);">Click dot for full 360° breakdown</span>
+          `;
+        });
+        dot.addEventListener('mousemove', (e) => {
+          tip.style.left = (e.clientX + 14) + 'px';
+          tip.style.top = (e.clientY - 12) + 'px';
+        });
+        dot.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+        dot.addEventListener('click', () => {
+          const client = DATA.clients.find(c => String(c.Client_Num) === dot.dataset.client);
+          if (client) openClientDrawer(client);
+        });
+      });
+    }
+
+    function renderDonut(rows) {
+      const mode = document.getElementById('donut-mode').value;
+      const palette = ['#10b981', '#0ea5e9', '#f59e0b', '#14b8a6', '#fb7185', '#64748b'];
+      const grouped = {};
+      rows.forEach(r => {
+        const k = r[mode] || 'Other';
+        grouped[k] = (grouped[k] || 0) + r.Total_Revenue;
+      });
+      const entries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+      const total = entries.reduce((s, e) => s + e[1], 0) || 1;
+
+      const R = 64, C = 2 * Math.PI * R;
+      let offset = 0;
+      const circles = entries.map(([k, v], i) => {
+        const len = (v / total) * C;
+        const color = palette[i % palette.length];
+        const seg = `<circle cx="85" cy="85" r="${R}" fill="none" stroke="${color}" stroke-width="22"
+          stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}"
+          stroke-dashoffset="${(-offset).toFixed(2)}"
+          style="cursor:pointer;" data-key="${escapeHtml(k)}" />`;
+        offset += len;
+        return seg;
+      }).join('');
+
+      const legend = entries.map(([k, v], i) => `
+        <div class="legend-item" data-key="${escapeHtml(k)}">
+          <span><span class="swatch" style="background:${palette[i % palette.length]}"></span>${escapeHtml(k)}</span>
+          <span><strong>${fmtUSD(v)}</strong> (${((100 * v) / total).toFixed(1)}%)</span>
+        </div>
+      `).join('');
+
+      document.getElementById('donut-wrap').innerHTML = `
+        <svg width="170" height="170" viewBox="0 0 170 170" style="transform:rotate(-90deg);">
+          <circle cx="85" cy="85" r="${R}" fill="none" stroke="var(--border)" stroke-width="22"/>
+          ${circles}
+          <g transform="rotate(90 85 85)">
+            <text x="85" y="81" text-anchor="middle" font-size="11" fill="var(--muted)">TOTAL REV</text>
+            <text x="85" y="99" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text)">${fmtUSD(total)}</text>
+          </g>
+        </svg>
+        <div class="donut-legend">${legend}</div>
+      `;
+
+      if (mode === 'Card_Category' || mode === 'Payment_Channel') {
+        const fKey = mode === 'Card_Category' ? 'card' : 'channel';
+        document.querySelectorAll('#donut-wrap [data-key]').forEach(el => {
+          el.addEventListener('click', () => toggleFilter(fKey, el.dataset.key));
+        });
+      }
+    }
+
+    function renderRiskBars(rows) {
+      const tiers = ['High Risk', 'Medium Risk', 'Low Risk'];
+      const items = tiers.map(t => {
+        const sub = rows.filter(r => r.risk_tier === t);
+        const del = sub.reduce((s, r) => s + r.Delinquent_Acc, 0);
+        const rate = sub.length ? (100 * del) / sub.length : 0;
+        return { tier: t, count: sub.length, del, rate };
+      });
+      const maxRate = Math.max(20, ...items.map(i => i.rate));
+
+      document.getElementById('chart-risk').innerHTML = items.map(i => `
+        <div class="bar-row ${filters.risk === i.tier ? 'selected' : ''}" data-tier="${i.tier}">
+          <div class="bar-meta">
+            <span><strong>${i.tier}</strong> (${i.count} accounts)</span>
+            <span style="color:var(--muted);">${i.del} delinq · <strong>${i.rate.toFixed(2)}%</strong> rate</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${i.tier === 'High Risk' ? 'red' : (i.tier === 'Medium Risk' ? 'gold' : '')}" style="width:${Math.max(2, (i.rate / maxRate) * 100)}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('#chart-risk .bar-row').forEach(el => {
+        el.addEventListener('click', () => toggleFilter('risk', el.dataset.tier));
+      });
+    }
+
+    function renderJobBars(rows) {
+      const map = {};
+      rows.forEach(r => {
+        if (!map[r.Customer_Job]) map[r.Customer_Job] = { job: r.Customer_Job, n: 0, profit: 0, del: 0 };
+        map[r.Customer_Job].n += 1;
+        map[r.Customer_Job].profit += r.Net_Profit;
+        map[r.Customer_Job].del += r.Delinquent_Acc;
+      });
+      const items = Object.values(map).map(x => ({
+        ...x,
+        avgProfit: x.profit / x.n,
+        delRate: (100 * x.del) / x.n
+      })).sort((a, b) => b.avgProfit - a.avgProfit);
+      const maxP = Math.max(1, ...items.map(i => i.avgProfit));
+
+      document.getElementById('chart-jobs').innerHTML = items.map(i => `
+        <div class="bar-row ${filters.job === i.job ? 'selected' : ''}" data-job="${escapeHtml(i.job)}">
+          <div class="bar-meta">
+            <span><strong>${escapeHtml(i.job)}</strong> (${i.n} accts)</span>
+            <span style="color:var(--muted);">${fmtUSD(i.avgProfit)} avg profit · <span class="${i.delRate >= 7.5 ? 'neg' : ''}">${i.delRate.toFixed(1)}% delinq</span></span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${i.delRate >= 7.5 ? 'gold' : ''}" style="width:${Math.max(4, (i.avgProfit / maxP) * 100)}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('#chart-jobs .bar-row').forEach(el => {
+        el.addEventListener('click', () => toggleFilter('job', el.dataset.job));
+      });
+    }
+
+    function updateSimulators() {
+      if (!DATA) return;
+      const gPct = Number(document.getElementById('sim-gold-slider').value);
+      document.getElementById('sim-gold-pct-label').textContent = gPct + '%';
+      const upgradedCount = Math.round((DATA.gold_sim.eligible_accounts * gPct) / 100);
+      const upside = (DATA.gold_sim.incremental_revenue_upside_usd * gPct) / 100;
+      const proj = DATA.gold_sim.current_pool_revenue_usd + upside;
+      document.getElementById('sim-gold-count').textContent = upgradedCount;
+      document.getElementById('sim-gold-upside').textContent = '+' + fmtUSD(upside);
+      document.getElementById('sim-gold-proj').textContent = fmtUSD(proj);
+
+      const rPct = Number(document.getElementById('sim-risk-slider').value);
+      document.getElementById('sim-risk-pct-label').textContent = rPct + '%';
+      const savedBal = (DATA.risk_sim.delinquent_balance_exposed_usd * rPct) / 100;
+      const prevented = (DATA.risk_sim.current_delinquent_accounts * rPct) / 100;
+      const newDelinqCount = 10 - prevented;
+      const newRate = ((100 * newDelinqCount) / 185).toFixed(2);
+      document.getElementById('sim-risk-saved').textContent = fmtUSD(savedBal);
+      document.getElementById('sim-risk-accts').textContent = prevented.toFixed(1);
+      document.getElementById('sim-risk-rate').textContent = newRate + '%';
+    }
+    document.getElementById('sim-gold-slider').addEventListener('input', updateSimulators);
+    document.getElementById('sim-risk-slider').addEventListener('input', updateSimulators);
+    document.getElementById('donut-mode').addEventListener('change', () => renderDonut(getFilteredClients()));
+
+    function renderSortableTable(containerId, columns, rows, onRowClick = null) {
+      const container = document.getElementById(containerId);
+      if (!rows || rows.length === 0) {
+        container.innerHTML = '<div style="padding:18px; color:var(--muted);">No matching records.</div>';
+        return;
+      }
+      const cols = columns || Object.keys(rows[0]);
+      let sorted = [...rows];
+      if (sortState.tableId === containerId && sortState.col && cols.includes(sortState.col)) {
+        const c = sortState.col;
+        sorted.sort((a, b) => {
+          const va = a[c], vb = b[c];
+          if (typeof va === 'number' && typeof vb === 'number') return sortState.asc ? va - vb : vb - va;
+          return sortState.asc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+        });
+      }
+
+      const thead = '<thead><tr>' + cols.map(c => {
+        const arrow = (sortState.tableId === containerId && sortState.col === c) ? (sortState.asc ? ' ▲' : ' ▼') : '';
+        return `<th data-col="${escapeHtml(c)}">${escapeHtml(c)}${arrow}</th>`;
+      }).join('') + '</tr></thead>';
+
+      const tbody = '<tbody>' + sorted.map((r, i) =>
+        `<tr class="${onRowClick ? 'clickable-row' : ''}" data-idx="${i}">` +
+        cols.map(c => `<td>${escapeHtml(r[c] ?? '')}</td>`).join('') +
+        '</tr>'
+      ).join('') + '</tbody>';
+
+      container.innerHTML = `<table>${thead}${tbody}</table>`;
+
+      container.querySelectorAll('th').forEach(th => {
+        th.addEventListener('click', () => {
+          const col = th.dataset.col;
+          if (sortState.tableId === containerId && sortState.col === col) {
+            sortState.asc = !sortState.asc;
+          } else {
+            sortState = { tableId: containerId, col, asc: false };
+          }
+          renderSortableTable(containerId, cols, rows, onRowClick);
+        });
+      });
+
+      if (onRowClick) {
+        container.querySelectorAll('tbody tr').forEach(tr => {
+          tr.addEventListener('click', () => onRowClick(sorted[Number(tr.dataset.idx)]));
+        });
+      }
+    }
+
+    function renderTargetExplorer() {
+      if (!DATA) return;
+      const q = document.getElementById('target-search').value.trim().toLowerCase();
+      let rows = [];
+      let cols = null;
+      let clickable = true;
+
+      if (activeSubtab === 'upgrades') rows = DATA.gold_upgrades;
+      else if (activeSubtab === 'watchlist') rows = DATA.risk_watchlist;
+      else if (activeSubtab === 'vip') rows = DATA.vip_retention;
+      else if (activeSubtab === 'all') {
+        rows = DATA.clients;
+        cols = ['Client_Num', 'Card_Category', 'Customer_Job', 'Payment_Channel', 'Income', 'Credit_Limit', 'Total_Trans_Amt', 'Total_Revenue', 'Net_Profit', 'risk_score', 'risk_tier', 'Cust_Satisfaction_Score', 'Delinquent_Acc'];
+      } else if (activeSubtab === 'audit') {
+        rows = DATA.data_audit;
+        clickable = false;
+      }
+
+      if (q) {
+        rows = rows.filter(r => Object.values(r).some(v => String(v).toLowerCase().includes(q)));
+      }
+
+      renderSortableTable('target-table-wrap', cols, rows, clickable ? (row) => {
+        const full = DATA.clients.find(c => String(c.Client_Num) === String(row.Client_Num));
+        if (full) openClientDrawer(full);
+      } : null);
+    }
+
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeSubtab = btn.dataset.subtab;
+        renderTargetExplorer();
+      });
+    });
+    document.getElementById('target-search').addEventListener('input', renderTargetExplorer);
+
+    function openClientDrawer(c) {
+      document.getElementById('drawer-title').textContent = `Client #${c.Client_Num} · ${c.Card_Category} Card`;
+      const tierBadge = c.Delinquent_Acc === 1
+        ? '<span class="pill red">Delinquent Account</span>'
+        : `<span class="pill ${c.risk_tier === 'High Risk' ? 'red' : (c.risk_tier === 'Medium Risk' ? 'gold' : '')}">${c.risk_tier} (${c.risk_score}/100)</span>`;
+
+      const recs = [];
+      if (c.gold_upgrade_eligible) recs.push('Eligible for Gold Card Upgrade (+income & high spend, 0 delinquency).');
+      if (c.risk_score >= 60 && c.Delinquent_Acc === 0) recs.push('Active High-Risk Watchlist: consider credit utilization counseling or limit guardrails.');
+      if (c.Cust_Satisfaction_Score <= 2 && c.Total_Revenue >= 1500) recs.push('VIP Churn Alert: high revenue earner with low CSAT — prioritize concierge follow-up.');
+      if (c.Limit_To_Income_Ratio >= 0.40) recs.push(`Over-extended credit line: Credit Limit is ${(c.Limit_To_Income_Ratio * 100).toFixed(0)}% of annual income.`);
+      if (recs.length === 0) recs.push('Healthy core account — maintain standard engagement.');
+
+      document.getElementById('drawer-body').innerHTML = `
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+          ${tierBadge}
+          ${c.gold_upgrade_eligible ? '<span class="pill teal">Gold Upgrade Ready</span>' : ''}
+        </div>
+        <div class="kv-grid">
+          <div class="kv-item"><div class="kv-k">Occupation / Age</div><div class="kv-v">${escapeHtml(c.Customer_Job)} · ${c.Customer_Age}y</div></div>
+          <div class="kv-item"><div class="kv-k">Annual Income</div><div class="kv-v">${fmtUSD(c.Income)}</div></div>
+          <div class="kv-item"><div class="kv-k">Total Spend / Count</div><div class="kv-v">${fmtUSD(c.Total_Trans_Amt)} (${c.Total_Trans_Ct} tx)</div></div>
+          <div class="kv-item"><div class="kv-k">Revenue / Net Profit</div><div class="kv-v pos">${fmtUSD2(c.Total_Revenue)} / ${fmtUSD2(c.Net_Profit)}</div></div>
+          <div class="kv-item"><div class="kv-k">Credit Limit / Util</div><div class="kv-v">${fmtUSD(c.Credit_Limit)} (${(c.Avg_Utilization_Ratio * 100).toFixed(1)}%)</div></div>
+          <div class="kv-item"><div class="kv-k">Revolving Bal / CSAT</div><div class="kv-v">${fmtUSD(c.Total_Revolving_Bal)} · ${c.Cust_Satisfaction_Score}/5</div></div>
+        </div>
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px;">
+          <strong style="font-size:12.5px;">SQL Risk Score Breakdown (${c.risk_score}/100 pts)</strong>
+          <div style="font-size:12px; color:var(--muted); margin-top:8px; display:grid; gap:6px;">
+            <div>Utilization Stress: <strong>${c.util_pts} / 30 pts</strong></div>
+            <div>Income Vulnerability: <strong>${c.income_pts} / 25 pts</strong></div>
+            <div>CSAT Distress Signal: <strong>${c.csat_pts} / 25 pts</strong></div>
+            <div>High Revolving Carry: <strong>${c.rev_bal_pts} / 20 pts</strong></div>
+          </div>
+        </div>
+        <div style="background:var(--emerald-soft); border:1px solid var(--emerald); border-radius:10px; padding:12px;">
+          <strong style="font-size:12.5px; color:var(--emerald);">Recommended Action</strong>
+          <ul style="margin:6px 0 0 18px; padding:0; font-size:12.5px; line-height:1.5;">
+            ${recs.map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+      document.getElementById('drawer-backdrop').classList.add('open');
+    }
+    document.getElementById('drawer-close').addEventListener('click', () => document.getElementById('drawer-backdrop').classList.remove('open'));
+    document.getElementById('drawer-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'drawer-backdrop') document.getElementById('drawer-backdrop').classList.remove('open');
+    });
+
+    function renderPresetList(filterText = '') {
+      const list = document.getElementById('preset-list');
+      list.innerHTML = '';
+      let lastMod = '';
+      const q = filterText.trim().toLowerCase();
+      PRESETS.filter(p => !q || p.title.toLowerCase().includes(q) || p.module.toLowerCase().includes(q) || p.skills.some(s => s.toLowerCase().includes(q)))
+        .forEach((p, idx) => {
+          if (p.module !== lastMod) {
+            lastMod = p.module;
+            const h = document.createElement('div');
+            h.className = 'module-heading';
+            h.textContent = lastMod;
+            list.appendChild(h);
+          }
+          const btn = document.createElement('button');
+          btn.className = 'preset-item' + (idx === 0 && !q ? ' active' : '');
+          btn.innerHTML = `<span class="preset-title">${escapeHtml(p.id + ' · ' + p.title)}</span>
+            <span class="preset-tags">${p.skills.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('')}</span>`;
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.preset-item').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectPreset(p);
+          });
+          list.appendChild(btn);
+        });
+    }
+
+    function selectPreset(p) {
+      document.getElementById('active-query-title').textContent = `${p.id} · ${p.title}`;
+      document.getElementById('active-query-tags').innerHTML = p.skills.map(s => `<span class="tag">${escapeHtml(s)}</span>`).join('');
+      document.getElementById('sql-editor').value = p.sql;
+      executeSql();
+    }
+
+    async function executeSql() {
+      const sql = document.getElementById('sql-editor').value;
+      const errBox = document.getElementById('query-error');
+      const status = document.getElementById('query-status');
+      errBox.style.display = 'none';
+      status.textContent = 'Running...';
+
+      const res = await fetch('/api/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errBox.style.display = 'block';
+        errBox.textContent = data.error || 'Query execution error';
+        status.textContent = 'Error';
+        return;
+      }
+      lastQueryResult = data;
+      status.textContent = `${data.row_count} rows · ${data.execution_ms} ms`;
+      renderSortableTable('query-results', data.columns, data.rows);
+    }
+
+    document.getElementById('preset-search').addEventListener('input', (e) => renderPresetList(e.target.value));
+    document.getElementById('btn-run-sql').addEventListener('click', executeSql);
+    document.getElementById('btn-clear-sql').addEventListener('click', () => { document.getElementById('sql-editor').value = ''; });
+    document.querySelectorAll('.chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('sql-editor').value = btn.dataset.preview;
+        document.getElementById('active-query-title').textContent = 'Schema / Table Preview';
+        document.getElementById('active-query-tags').innerHTML = '<span class="tag">Interactive Preview</span>';
+        executeSql();
+      });
+    });
+    document.getElementById('sql-editor').addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        executeSql();
+      }
+    });
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      if (!lastQueryResult || !lastQueryResult.rows.length) return;
+      const cols = lastQueryResult.columns;
+      const lines = [cols.join(','), ...lastQueryResult.rows.map(r => cols.map(c => `"${String(r[c] ?? '').replaceAll('"', '""')}"`).join(','))];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sql_query_result.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    async function init() {
+      const [ovRes, prRes] = await Promise.all([fetch('/api/overview'), fetch('/api/presets')]);
+      DATA = await ovRes.json();
+      PRESETS = (await prRes.json()).presets;
+
+      const jobs = [...new Set(DATA.clients.map(c => c.Customer_Job))].sort();
+      const jobSelect = document.getElementById('f-job');
+      jobs.forEach(j => {
+        const opt = document.createElement('option');
+        opt.value = j;
+        opt.textContent = j;
+        jobSelect.appendChild(opt);
+      });
+
+      renderDashboard();
+      updateSimulators();
+      renderTargetExplorer();
+      renderPresetList();
+      if (PRESETS.length) selectPreset(PRESETS[0]);
+    }
+
+    init();
+  </script>
+</body>
+</html>
